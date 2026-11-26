@@ -1,12 +1,15 @@
 /**
  * draftcards v2 の釣り合いを測るシミュレーター（配らない）。エンジンは src/games/draftcards2 をそのまま使う。
  *
- *   pnpm tsx scripts/draftcards2-sim.ts [--leagues 200] [--seed sim] [--opp uniform|greedy|passy] [--k 4] [--draft rated|random]
+ *   pnpm tsx scripts/draftcards2-sim.ts [--leagues 200] [--seed sim] [--opp uniform|greedy|passy|smart] [--temp 0.08] [--k 4] [--draft rated|random|lane]
  *
  * 1 リーグ = 4 人でドラフト（7 枚 × 2 パック）→ 3 回戦の総当たり。試合ごとに 14 枚から 7 枚を選ぶ。
  * --draft random はドラフトもデッキ選びも乱数にする。札そのものの強さを見るときはこちらを使う（rated は bot の見積もりの偏りが入る）。
  * bot の手の決め方: 自分の手ごとに、相手の手を --opp のモデルで k 回引き、残りのラウンドを軽い方針で流して、勝ちの割合で選ぶ。
  * 相手のモデルは結果を大きく変える（読み合いの札は、相手を素朴に読むと低く出る）ので、少なくとも 2 通りで回して比べること。
+ * --opp smart は読み合いを測るためのモデル: 相手の手ごとの見込みを相手の側から計算し、良い手ほど選ばれやすい確率（温度 --temp の softmax）にする。
+ *   同時に出すので相手の手はこちらの手に左右されず、1 ラウンドに 1 回だけ計算すればよい。相手の手札（= 残りのデッキ）は知っている前提。
+ * --draft lane は、各席に方向を 1 つ割り当て、その方向の札を優先して取る。方向どうしの相性を測るときに使う。
  */
 import { CARDS } from "../src/games/draftcards2/cards";
 import {
@@ -30,9 +33,10 @@ const args = new Map<string, string>();
 for (let i = 2; i < process.argv.length; i += 2) args.set(process.argv[i]!.replace(/^--/, ""), process.argv[i + 1] ?? "");
 const LEAGUES = Number(args.get("leagues") ?? 200);
 const SEED = args.get("seed") ?? "sim";
-const OPP = (args.get("opp") ?? "uniform") as "uniform" | "greedy" | "passy";
+const OPP = (args.get("opp") ?? "uniform") as "uniform" | "greedy" | "passy" | "smart";
+const TEMP = Number(args.get("temp") ?? 0.08);
 const K = Number(args.get("k") ?? 4);
-const DRAFT = (args.get("draft") ?? "rated") as "rated" | "random";
+const DRAFT = (args.get("draft") ?? "rated") as "rated" | "random" | "lane";
 const PLAYERS = 4;
 const PACK = 7;
 
@@ -134,15 +138,40 @@ const outcome = (s: MatchState, i: Side): number => {
   return (w === null ? 0.5 : w === i ? 1 : 0) + 0.02 * (score(s, i) - score(s, other(i)));
 };
 
-/** 自分の手を、相手の手を k 回引いて流した結果で選ぶ。 */
-function decide(s: MatchState, i: Side, r: Rng): MatchAction {
+/** 相手の手の分布（smart）。相手の側から、こちらを軽い方針と見て各手を流し、見込みの softmax にする。 */
+type Dist = { moves: MatchAction[]; cum: number[] };
+function moveDistribution(s: MatchState, j: Side, r: Rng): Dist {
+  const moves = legalMoves(s, j);
+  const vals = moves.map((mo) => {
+    let t = 0;
+    for (let k = 0; k < K; k++) {
+      const mine = greedy(s, other(j), r);
+      const s1 = playRound(s, j === 0 ? [mo, mine] : [mine, mo]);
+      t += outcome(rollout(s1, r), j);
+    }
+    return t / K;
+  });
+  const top = Math.max(...vals);
+  const w = vals.map((v) => Math.exp((v - top) / TEMP));
+  const sum = w.reduce((a, b) => a + b, 0);
+  let acc = 0;
+  return { moves, cum: w.map((x) => (acc += x / sum)) };
+}
+function sampleDist(d: Dist, r: Rng): MatchAction {
+  const x = r.next();
+  const k = d.cum.findIndex((c) => x < c);
+  return d.moves[k < 0 ? d.moves.length - 1 : k]!;
+}
+
+/** 自分の手を、相手の手を k 回引いて流した結果で選ぶ。oppDist は smart のときの相手の手の分布。 */
+function decide(s: MatchState, i: Side, r: Rng, oppDist: Dist | null = null): MatchAction {
   const moves = legalMoves(s, i);
   let best = moves[0]!;
   let bv = -Infinity;
   for (const m of moves) {
     let t = 0;
     for (let k = 0; k < K; k++) {
-      const om = opponentGuess(s, other(i), r);
+      const om = oppDist ? sampleDist(oppDist, r) : opponentGuess(s, other(i), r);
       const s1 = playRound(s, i === 0 ? [m, om] : [om, m]);
       t += outcome(rollout(s1, r), i);
     }
@@ -169,8 +198,15 @@ function synergy(pool: number[], id: number): number {
   return 0.5 * pool.filter((x) => dirOf(x) === d).length;
 }
 
-function draftPick(pool: number[], pack: number[], r: Rng): number {
+/** lane のドラフトで、席ごとに割り当てた方向。 */
+let lanes: Direction[] = [];
+
+function draftPick(pool: number[], pack: number[], r: Rng, lane: Direction | null = null): number {
   if (DRAFT === "random") return pick(pack, r);
+  if (DRAFT === "lane") {
+    const mine = pack.filter((id) => dirOf(id) === lane);
+    return pick(mine.length > 0 ? mine : pack, r);
+  }
   let best = pack[0]!;
   let bv = -Infinity;
   for (const id of pack) {
@@ -180,14 +216,15 @@ function draftPick(pool: number[], pack: number[], r: Rng): number {
   return best;
 }
 
-function chooseDeck(pool: number[], r: Rng): number[] {
-  // 乱数のドラフトでは、デッキも乱数で選ぶ（bot の見積もりの偏りを入れずに、札そのものの強さを見るため）
-  if (DRAFT === "random") {
+function chooseDeck(pool: number[], r: Rng, lane: Direction | null = null): number[] {
+  // 乱数・lane のドラフトでは、デッキも見積もりを使わずに選ぶ（bot の見積もりの偏りを入れないため）
+  if (DRAFT === "random" || DRAFT === "lane") {
     const xs = [...pool];
     for (let i = xs.length - 1; i > 0; i--) {
       const j = r.int(i + 1);
       [xs[i], xs[j]] = [xs[j]!, xs[i]!];
     }
+    if (DRAFT === "lane") xs.sort((a, b) => Number(dirOf(b) === lane) - Number(dirOf(a) === lane));
     return xs.slice(0, 7);
   }
   const deck: number[] = [];
@@ -215,7 +252,7 @@ function draft(r: Rng): number[][] {
     let packs = Array.from({ length: PLAYERS }, (_, p) => ids.splice(0, PACK));
     while (packs[0]!.length > 0) {
       packs.forEach((pk, p) => {
-        const id = pk.length === 1 ? pk[0]! : draftPick(pools[p]!, pk, r);
+        const id = pk.length === 1 ? pk[0]! : draftPick(pools[p]!, pk, r, lanes[p] ?? null);
         pools[p]!.push(id);
         pk.splice(pk.indexOf(id), 1);
       });
@@ -252,8 +289,9 @@ let draws = 0;
 function playMatch(decks: [number[], number[]], r: Rng): MatchState {
   let s = initMatch(decks);
   while (!s.over) {
-    const a = decide(s, 0, r);
-    const b = decide(s, 1, r);
+    const smart = OPP === "smart";
+    const a = decide(s, 0, r, smart ? moveDistribution(s, 1, r) : null);
+    const b = decide(s, 1, r, smart ? moveDistribution(s, 0, r) : null);
     for (const m of [a, b]) {
       actions++;
       if (m.type === "pass") passes++;
@@ -282,10 +320,11 @@ const PAIRINGS: [number, number][][] = [
 const t0 = Date.now();
 for (let l = 0; l < LEAGUES; l++) {
   const r = createRng(`${SEED}:${l}`);
+  lanes = Array.from({ length: PLAYERS }, () => DIRECTIONS[r.int(DIRECTIONS.length)]!);
   const pools = draft(r);
   for (const round of PAIRINGS) {
     for (const [x, y] of round) {
-      const decks: [number[], number[]] = [chooseDeck(pools[x]!, r), chooseDeck(pools[y]!, r)];
+      const decks: [number[], number[]] = [chooseDeck(pools[x]!, r, lanes[x] ?? null), chooseDeck(pools[y]!, r, lanes[y] ?? null)];
       const s = playMatch(decks, r);
       const w = winner(s);
       matches++;

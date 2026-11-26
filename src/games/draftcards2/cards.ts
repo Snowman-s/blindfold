@@ -35,9 +35,9 @@ const RULES: RuleCard[] = [
   rule(107, "RH04", { C: 3 }, "hand", null, ENTER_AB, { k: "hand.freeCheapest" }),
   rule(108, "RH06", { C: 2 }, "hand", null, ENTER_AB, { k: "hand.sameBends", get: { B: 2 } }),
   // score
-  rule(109, "RS01", { C: 2 }, "score", null, [], { k: "score.perField" }),
+  rule(109, "RS01", { C: 1 }, "score", null, [], { k: "score.perField" }),
   rule(110, "RS03", { B: 1 }, "score", null, [get("C", 3)], { k: "score.aVsBPlusC" }),
-  rule(111, "RS04", {}, "score", null, ENTER_AB, { k: "score.perHeavy", atLeast: 3 }),
+  rule(111, "RS04", { C: 1 }, "score", null, ENTER_AB, { k: "score.perHeavy", atLeast: 3 }),
   rule(112, "RS05", { C: 1 }, "score", null, ENTER_AB, { k: "score.perStoppedRound", max: 2 }),
   // protect
   rule(113, "RG01", {}, "protect", null, ENTER_AB, { k: "protect.whenPass" }),
@@ -96,7 +96,7 @@ const ONE_SHOTS: OneShotCard[] = [
   // XR
   shot(153, "XR01", { C: 1 }, [{ op: "remove", onlyTimed: false }, get("A", 2), get("B", 2)], target),
   shot(154, "XR02", { C: 1 }, [{ op: "remove", onlyTimed: true }, { op: "suppress" }, get("A", 2), get("B", 2)], target),
-  shot(155, "XR03", { C: 2 }, [{ op: "remove", onlyTimed: false }, get("A", 4)], target),
+  shot(155, "XR03", { C: 1 }, [{ op: "remove", onlyTimed: false }, get("A", 4)], target),
   shot(156, "XR04", { C: 1 }, [{ op: "suppress" }, get("A", 2), get("B", 2)], target),
   // FA
   shot(157, "FA01", { C: 1 }, [get("A", 4)]),
@@ -126,10 +126,23 @@ const ONE_SHOTS: OneShotCard[] = [
   // FH・FK
   shot(180, "FH01", { C: 1 }, [get("A", { per: "yourFieldCards", times: 2, plus: 3 })]),
   shot(181, "FH02", { C: 2 }, [get("B", 4), iff({ c: "lastRound" }, [get("B", 2)])]),
-  shot(182, "FH04", { C: 2 }, [get("A", { per: "opponentFieldCards", times: 2, plus: 2 })]),
+  shot(182, "FH04", { C: 2 }, [get("A", { per: "opponentFieldCards", times: 2, plus: 3 })]),
   shot(183, "FK03", { C: 3, A: 1 }, [get("A", 3), get("B", 3)]),
   shot(184, "FK04", { C: 4 }, [get("A", 3), get("B", 3)]),
   shot(185, "FK05", {}, [{ op: "scoreBonus", n: 2 }]),
 ];
 
-export const CARDS: Card[] = [...RULES, ...ONE_SHOTS];
+/** catalog を 90 枚以上にするために足した札（2026-11-26）。薄かった「削る > 重く回す」と重く回すの見返りを埋める。 */
+const ADDED: Card[] = [
+  rule(186, "RI07", { C: 2 }, "income", 3, ENTER_AB, { k: "income.opponentLess", n: 1 }),
+  shot(187, "XT09", { C: 1 }, [get("A", 1), get("B", 1), iff({ c: "opponentHasAtLeast", res: "C", n: 3 }, [lose("C", 2)], [lose("C", 1)])], fast),
+  shot(188, "XT10", { C: 1 }, [{ op: "take", res: "A", n: 1 }, { op: "take", res: "B", n: 1 }, lose("C", 1)]),
+  shot(189, "FK06", { C: 6 }, [get("A", 4), get("B", 4)]),
+  shot(190, "FA20", { C: 3 }, [get("A", 4), get("A", { per: "cAfterPaying", times: 1, max: 2 }), get("B", { per: "cAfterPaying", times: 1, max: 2 })]),
+  rule(191, "RC08", { C: 1 }, "cost", 1, ENTER_AB, { k: "cost.less", n: 2 }),
+  rule(192, "RL03", { C: 1 }, "leave", null, ENTER_AB, { k: "leave.expired", ops: [get("A", 3)] }),
+  shot(193, "XR05", {}, [{ op: "remove", onlyTimed: false }, get("A", 2), get("B", 2), oppGets("C", 2)], target),
+  rule(194, "RG08", { C: 1 }, "protect", null, ENTER_AB, { k: "protect.fromCheap", atMost: 2 }),
+];
+
+export const CARDS: Card[] = [...RULES, ...ONE_SHOTS, ...ADDED];

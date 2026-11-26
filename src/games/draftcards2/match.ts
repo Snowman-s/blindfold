@@ -138,6 +138,8 @@ function protectedAgainst(s: MatchState, target: Side, src: Source): boolean {
   if (hasRule(s, target, "protect.always")) return true;
   if (hasRule(s, target, "protect.whenPass") && s.cur[target].passed) return true;
   if (src.fast && hasRule(s, target, "protect.fromFast")) return true;
+  const cheap = ruleOf(s, target, "protect.fromCheap");
+  if (cheap && src.card !== 0 && totalCost(card(src.card)) <= cheap.atMost) return true;
   return false;
 }
 /** 条件の「守られている」。速い札だけを止める守り（RG05）は含めない。 */
@@ -364,14 +366,17 @@ function evalOps(s: MatchState, owner: Side, src: Source, ops: Op[], target: num
 
 // ---- 場 ----
 
-function leaveField(s: MatchState, i: Side, id: number, eff: StepEffects) {
+function leaveField(s: MatchState, i: Side, id: number, eff: StepEffects, why: "expired" | "other" = "other") {
   const f = s.p[i].field;
   const k = f.findIndex((x) => x.id === id);
   if (k < 0) return;
+  // 去る札自身の leave のルールも、去る前の場で引く（自分が去るときは「ほかの札」に当たらない）
+  const another = ruleOf(s, i, "leave.another");
+  const expired = ruleOf(s, i, "leave.expired");
   f.splice(k, 1);
   s.cur[i].leftField.push(id);
-  const r = ruleOf(s, i, "leave.another");
-  if (r && r.id !== id) evalOps(s, i, { owner: i, card: r.id, fast: false, played: false }, r.ops, null, eff);
+  if (another && another.id !== id) evalOps(s, i, { owner: i, card: another.id, fast: false, played: false }, another.ops, null, eff);
+  if (expired && why === "expired") evalOps(s, i, { owner: i, card: expired.id, fast: false, played: false }, expired.ops, null, eff);
 }
 
 function enterField(s: MatchState, i: Side, c: RuleCard, eff: StepEffects) {
@@ -479,6 +484,13 @@ function roundStart(s: MatchState) {
     }
   }
   applyReqs(s, eff.reqs);
+  // 相手の収入を減らすルールは、収入が入った後に当てる（入る前の 0 で頭打ちにしないため）
+  const less = emptyEffects();
+  for (const i of [0, 1] as Side[]) {
+    const r = ruleOf(s, i, "income.opponentLess");
+    if (r) less.reqs.push({ target: other(i), res: "C", delta: -r.n, src: { owner: i, card: r.id, fast: false, played: false } });
+  }
+  applyReqs(s, less.reqs);
   const due = s.later.filter((l) => l.at === "nextRoundStart" && l.round === s.round - 1);
   s.later = s.later.filter((l) => !due.includes(l));
   const le = emptyEffects();
@@ -569,7 +581,7 @@ function roundEnd(s: MatchState) {
       const limit = extend && extend.id !== f.id ? -1 : 0;
       if (f.roundsLeft <= limit) gone.push(f.id);
     }
-    for (const id of gone) leaveField(s, i, id, ex);
+    for (const id of gone) leaveField(s, i, id, ex, "expired");
   }
   finishStep(s, ex);
 }

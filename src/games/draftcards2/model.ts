@@ -87,6 +87,8 @@ export type Rule =
   | { k: "income.instead"; get: Partial<Record<Res, number>> }
   | { k: "income.perField" }
   | { k: "income.share"; you: number; opponent: number }
+  /** 相手の毎ラウンドの収入を減らす（相手の収入の後に、相手が C を失う）。 */
+  | { k: "income.opponentLess"; n: number }
   | { k: "pass.also"; get: Partial<Record<Res, number>> }
   | { k: "pass.instead"; get: Partial<Record<ScoreRes, number>> }
   | { k: "pass.aPerField" }
@@ -106,10 +108,14 @@ export type Rule =
   | { k: "protect.cap"; n: number }
   | { k: "protect.always" }
   | { k: "protect.fromFast" }
+  /** 費用の合計が atMost 以下の相手の札から守られる。 */
+  | { k: "protect.fromCheap"; atMost: number }
   | { k: "protect.hidePass" }
   | { k: "roundEnd"; cond: Cond; ops: Op[] }
   | { k: "leave.another"; ops: Op[] }
   | { k: "leave.extend" }
+  /** 期限が切れて自分の場の札が去ったとき。 */
+  | { k: "leave.expired"; ops: Op[] }
   | { k: "attack.more"; n: number }
   | { k: "attack.getC"; n: number }
   | { k: "attack.ignoreProtect" };

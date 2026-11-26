@@ -98,21 +98,33 @@ function opsText(ops: Op[], gained: Set<Res> = new Set()): string[] {
     switch (o.op) {
       case "get": {
         if (o.who === "opponent") {
-          clauses.push(`your opponent gets ${amountText(o.n, o.res, false)}`);
+          // 続く決まった量の「相手が得る」をまとめる（your opponent gets 1 A and 1 B）
+          let j = i;
+          while (j < ops.length && ops[j]!.op === "get" && (ops[j] as Extract<Op, { op: "get" }>).who === "opponent" && typeof (ops[j] as Extract<Op, { op: "get" }>).n === "number" && typeof o.n === "number") j++;
+          if (j === i) j = i + 1;
+          const parts = (ops.slice(i, j) as Extract<Op, { op: "get" }>[]).map((x) => amountText(x.n, x.res, false));
+          clauses.push(`your opponent gets ${list(parts)}`);
+          i = j - 1;
           break;
         }
-        // 続く「you get」をまとめる（you get 4 A and 4 B）
-        const parts: string[] = [];
+        // 続く「you get」をまとめる。決まった量どうし（you get 4 A and 4 B）と、同じ数え方どうし
+        // （1 more A and 1 B for each C you have after paying）を 1 つにし、前の句も「you get」なら繰り返さない
+        const same = (x: Op): x is Extract<Op, { op: "get" }> =>
+          x.op === "get" && x.who === "you" && (typeof o.n === "number" ? typeof x.n === "number" : JSON.stringify(x.n) === JSON.stringify(o.n));
         let j = i;
-        while (j < ops.length) {
-          const x = ops[j]!;
-          if (x.op !== "get" || x.who !== "you" || (typeof x.n !== "number" && j > i)) break;
-          parts.push(amountText(x.n, x.res, gained.has(x.res)));
-          j++;
-          if (typeof x.n !== "number") break;
+        while (j < ops.length && same(ops[j]!)) j++;
+        const group = ops.slice(i, j) as Extract<Op, { op: "get" }>[];
+        let text: string;
+        if (typeof o.n === "number") text = list(group.map((x) => amountText(x.n, x.res, gained.has(x.res))));
+        else {
+          const heads = group.map((x) => amountText(x.n, x.res, gained.has(x.res)));
+          // 数え方の部分（for each ...）は最後の 1 つにだけ書く
+          const tail = heads[0]!.slice(heads[0]!.indexOf(" for each"));
+          text = list(heads.map((h) => h.slice(0, h.indexOf(" for each")))) + tail;
         }
-        for (let k = i; k < j; k++) gained.add((ops[k] as { res: Res }).res);
-        clauses.push(`you get ${list(parts)}`);
+        for (const x of group) gained.add(x.res);
+        const prevIsGet = clauses.length > 0 && clauses[clauses.length - 1]!.startsWith("you get");
+        clauses.push(prevIsGet && typeof o.n !== "number" ? text : `you get ${text}`);
         i = j - 1;
         break;
       }
@@ -124,9 +136,15 @@ function opsText(ops: Op[], gained: Set<Res> = new Set()): string[] {
         } else clauses.push(`${who} ${amountText(o.n, o.res, false)}`);
         break;
       }
-      case "take":
-        clauses.push(`you take ${res(o.n, o.res)} from your opponent`);
+      case "take": {
+        // 続く「取る」をまとめる（you take 1 A and 1 B from your opponent）
+        let j = i;
+        while (j < ops.length && ops[j]!.op === "take") j++;
+        const parts = (ops.slice(i, j) as Extract<Op, { op: "take" }>[]).map((x) => res(x.n, x.res));
+        clauses.push(`you take ${list(parts)} from your opponent`);
+        i = j - 1;
         break;
+      }
       case "protect":
         clauses.push("you are protected this round");
         break;
@@ -196,6 +214,8 @@ function ruleText(r: Rule): string {
       return "at the start of each round you get 1 C for each card in your field instead of 1 C";
     case "income.share":
       return `at the start of each round you get ${r.you} more C, and your opponent gets ${r.opponent} more C`;
+    case "income.opponentLess":
+      return `at the start of each round, after income, your opponent loses ${r.n} C`;
     case "pass.also":
       return `when you pass, you also get ${getText(r.get)}`;
     case "pass.instead":
@@ -234,6 +254,8 @@ function ruleText(r: Rule): string {
       return "you are protected";
     case "protect.fromFast":
       return "you are protected from your opponent's fast cards";
+    case "protect.fromCheap":
+      return `you are protected from your opponent's cards that cost ${r.atMost} or less`;
     case "protect.hidePass":
       return "your opponent's cards treat you as not having passed";
     case "roundEnd":
@@ -242,6 +264,8 @@ function ruleText(r: Rule): string {
       return `when another card leaves your field, ${lower(opsText(r.ops))}`.replace(/\.$/, "");
     case "leave.extend":
       return "your other field cards with a time limit stay 1 round longer";
+    case "leave.expired":
+      return `when a card leaves your field because its time limit ran out, ${lower(opsText(r.ops))}`.replace(/\.$/, "");
     case "attack.more":
       return `when your card makes your opponent lose a resource, they lose ${r.n} more of it`;
     case "attack.getC":

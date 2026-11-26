@@ -77,7 +77,16 @@
 - #179 FB26: When this resolves, you get 4 B. If a card in your field has 1 round left, you get 2 more B.
 - #180 FH01: When this resolves, you get 3 A, and 2 more A for each card in your field.
 - #181 FH02: When this resolves, you get 4 B. If this is the last round, you get 2 more B.
-- #182 FH04: When this resolves, you get 2 A, and 2 more A for each card in your opponent's field.
+- #182 FH04: When this resolves, you get 3 A, and 2 more A for each card in your opponent's field.
 - #183 FK03: When this resolves, you get 3 A and 3 B.
 - #184 FK04: When this resolves, you get 3 A and 3 B.
 - #185 FK05: When this resolves, your score at the end of this match is 2 higher.
+- #186 RI07: When this resolves, you get 2 A and 2 B. / While this is in your field, at the start of each round, after income, your opponent loses 1 C.
+- #187 XT09: When this resolves, you get 1 A and 1 B. If your opponent has 3 C or more, your opponent loses 2 C. Otherwise, your opponent loses 1 C.
+- #188 XT10: When this resolves, you take 1 A and 1 B from your opponent, and your opponent loses 1 C.
+- #189 FK06: When this resolves, you get 4 A and 4 B.
+- #190 FA20: When this resolves, you get 4 A, and 1 more A and 1 B for each C you have after paying (at most 2).
+- #191 RC08: When this resolves, you get 2 A and 2 B. / While this is in your field, your cards cost 2 C less.
+- #192 RL03: When this resolves, you get 2 A and 2 B. / While this is in your field, when a card leaves your field because its time limit ran out, you get 3 A.
+- #193 XR05: When this resolves, the target card leaves its field, and you get 2 A and 2 B, and your opponent gets 2 C.
+- #194 RG08: When this resolves, you get 2 A and 2 B. / While this is in your field, you are protected from your opponent's cards that cost 2 or less.

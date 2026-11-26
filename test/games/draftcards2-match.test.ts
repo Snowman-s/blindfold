@@ -58,10 +58,8 @@ describe("draftcards2: 同時の解決と守り", () => {
 
   it("守りは、相手の札で得るものも止める", () => {
     // R1 に RG04 を置く（場に入るのは段の終わり）。R2 の初めに相手の RI06 の +1 C は届かない
-    let s = playRound(match(["RG04"], ["RI06"]), [play("RG04"), play("RI06")]);
-    const before = s.p[0].res.C;
-    s = playRound(s, [P, P]);
-    expect(s.p[0].res.C).toBe(before + 1); // 自分の収入 1 だけ
+    const s = playRound(match(["RG04"], ["RI06"]), [play("RG04"), play("RI06")]);
+    expect(s.p[0].res.C).toBe(3); // R1 の 3 から費用 1 を払い、R2 の初めの自分の収入 1 だけ
   });
 
   it("打ち消された札は費用を払わずに手札に戻る", () => {
@@ -88,13 +86,13 @@ describe("draftcards2: 同時の解決と守り", () => {
 
 describe("draftcards2: 場と期限", () => {
   it("期限 2 の札は、入った次のラウンドから 2 ラウンドあって、その終わりに去る", () => {
-    let s = playRound(match(["RG04"], []), [play("RG04"), P]);
-    expect(s.p[0].field.map((f) => f.id)).toEqual([id("RG04")]);
+    let s = playRound(match(["RI03"], []), [play("RI03"), P]);
+    expect(s.p[0].field.map((f) => f.id)).toEqual([id("RI03")]);
     s = playRound(s, [P, P]);
     expect(s.p[0].field).toHaveLength(1);
     s = playRound(s, [P, P]);
     expect(s.p[0].field).toHaveLength(0);
-    expect(s.prev![0].leftField).toEqual([id("RG04")]);
+    expect(s.prev![0].leftField).toEqual([id("RI03")]);
   });
 
   it("同じつまみの札が来たら古い方が去り、ほかの札が去ると RL01 が B を得る", () => {

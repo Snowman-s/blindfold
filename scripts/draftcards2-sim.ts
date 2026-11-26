@@ -27,7 +27,7 @@ import {
 } from "../src/games/draftcards2/match";
 import { type Card, type Op, RESOURCES } from "../src/games/draftcards2/model";
 import { createRng, type Rng } from "../src/lib/rng";
-import { DIRECTION_LABEL, DIRECTIONS, type Direction, directionOf, leaning } from "./draftcards2-directions";
+import { DIRECTION_LABEL, DIRECTIONS, type Direction, directionOf, GROUP_LABEL, GROUP_OF, GROUPS, leaning } from "./draftcards2-directions";
 
 const args = new Map<string, string>();
 for (let i = 2; i < process.argv.length; i += 2) args.set(process.argv[i]!.replace(/^--/, ""), process.argv[i + 1] ?? "");
@@ -361,6 +361,26 @@ for (const a of ds) {
     return (t && t.games >= 30 ? fmt(pct(t) - 50) : "·").padStart(8);
   });
   console.log((a === "none" ? "none" : DIRECTION_LABEL[a]).padEnd(8) + row.join(""));
+}
+
+console.log("\n# groups (row vs column, row's win rate - 50)");
+console.log("".padEnd(8) + GROUPS.map((g) => GROUP_LABEL[g].padStart(8)).join(""));
+for (const ga of GROUPS) {
+  const row = GROUPS.map((gb) => {
+    const t = { games: 0, wins: 0 };
+    for (const a of DIRECTIONS) {
+      for (const b of DIRECTIONS) {
+        if (GROUP_OF[a] !== ga || GROUP_OF[b] !== gb) continue;
+        const x = matchup.get(`${a}>${b}`);
+        if (x) {
+          t.games += x.games;
+          t.wins += x.wins;
+        }
+      }
+    }
+    return (t.games >= 30 ? fmt(pct(t) - 50) : "·").padStart(8);
+  });
+  console.log(GROUP_LABEL[ga].padEnd(8) + row.join(""));
 }
 
 console.log("\n# cards (win rate of decks containing the card - 50; played per deck appearance)");

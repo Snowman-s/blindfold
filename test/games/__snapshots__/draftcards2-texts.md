@@ -8,18 +8,18 @@
 - #109 RS01: While this is in your field, your score is 1 higher for each card in your field.
 - #110 RS03: When this resolves, you get 3 C. / While this is in your field, your score is the smaller of two numbers: A, and B plus C.
 - #111 RS04: When this resolves, you get 2 A and 2 B. / While this is in your field, your score is 1 higher for each card that costs 3 or more that you played in this match.
-- #112 RS05: When this resolves, you get 2 A and 2 B. / While this is in your field, your score is 1 higher for each round of this match in which your protection stopped a card of your opponent's (at most 3).
+- #112 RS05: When this resolves, you get 2 A and 2 B. / While this is in your field, your score is 1 higher for each round of this match in which your protection stopped a card of your opponent's (at most 2).
 - #113 RG01: When this resolves, you get 2 A and 2 B. / While this is in your field, you are protected in rounds when you pass.
 - #114 RG03: When this resolves, you get 2 A and 2 B. / While this is in your field, your opponent's cards make you lose at most 2 of each resource in a round.
 - #115 RG04: When this resolves, you get 2 A and 2 B. / While this is in your field, you are protected.
 - #116 RG05: When this resolves, you get 2 A and 2 B. / While this is in your field, you are protected from your opponent's fast cards.
 - #117 RG07: When this resolves, you get 2 A and 2 B. / While this is in your field, your opponent's cards treat you as not having passed.
-- #118 RR01: When this resolves, you get 2 A and 2 B. / While this is in your field, at the end of each round, if your opponent played a card that costs 3 or more this round, you get 3 B.
+- #118 RR01: When this resolves, you get 2 A and 2 B. / While this is in your field, at the end of each round, if your opponent played a card that costs 3 or more this round, you get 2 B.
 - #119 RR02: When this resolves, you get 2 A and 2 B. / While this is in your field, at the end of each round, if your opponent played a fast card this round, you get 3 A.
-- #120 RR03: When this resolves, you get 2 A and 2 B. / While this is in your field, at the end of each round, if a card your opponent played this round made you lose any resource, your opponent loses 2 C.
+- #120 RR03: When this resolves, you get 2 A and 2 B. / While this is in your field, at the end of each round, if a card your opponent played this round made you lose any resource, your opponent loses 1 C.
 - #121 RR04: When this resolves, you get 2 A and 2 B. / While this is in your field, at the end of each round, if your opponent played a card that costs more than the card you played this round, you get 2 B.
 - #122 RR05: When this resolves, you get 2 A and 2 B. / While this is in your field, at the end of each round, if your opponent played a rule card this round, you get 1 A.
-- #123 RR06: When this resolves, you get 2 A and 2 B. / While this is in your field, at the end of each round, if your protection stopped a card of your opponent's this round, you get 4 B.
+- #123 RR06: When this resolves, you get 2 A and 2 B. / While this is in your field, at the end of each round, if your protection stopped a card of your opponent's this round, you get 3 B.
 - #124 RL01: When this resolves, you get 2 A and 2 B. / While this is in your field, when another card leaves your field, you get 2 B.
 - #125 RL02: When this resolves, you get 2 A and 2 B. / While this is in your field, your other field cards with a time limit stay 1 round longer.
 - #126 RA01: When this resolves, you get 2 A and 2 B. / While this is in your field, when your card makes your opponent lose a resource, they lose 1 more of it.
@@ -35,10 +35,10 @@
 - #137 RI06: When this resolves, you get 2 A and 2 B. / While this is in your field, at the start of each round you get 2 more C, and your opponent gets 1 more C.
 - #138 XP01: When this resolves, you are protected this round, and you get 2 A and 2 B.
 - #139 XP02: When this resolves, you are protected this round, and you get 1 A and 2 B. At the end of this round, if your protection stopped a card of your opponent's this round, you get 4 more A.
-- #140 XP03: When this resolves, you get 1 A and 1 B. At the end of this round, you get back every resource that your opponent's cards made you lose this round.
+- #140 XP03: When this resolves, you get 2 A and 2 B. At the end of this round, you get back every resource that your opponent's cards made you lose this round.
 - #141 XP04: When this resolves, you get 1 A and 1 B. Your opponent's normal card this round costs 2 C more. If they cannot pay, it does nothing and goes back to their hand.
 - #142 XP05: When this resolves, you get 1 A and 1 B. If your opponent played a normal one-shot card this round, it does nothing and goes back to their hand.
-- #143 XP06: When this resolves, if your opponent played a card that costs 3 or more this round, you get 5 A. Otherwise, you get 4 A.
+- #143 XP06: When this resolves, if your opponent played a card that costs 3 or more this round, you get 6 A. Otherwise, you get 4 A.
 - #144 XP07: When this resolves, you get 1 A and 1 B. If your opponent played a rule card this round, it does nothing and goes back to their hand.
 - #145 XP08: When this resolves, you get 2 A and 2 B. If your opponent passed this round, your opponent loses 2 B.
 - #146 XT02: When this resolves, you take 3 A from your opponent.
@@ -47,7 +47,7 @@
 - #149 XT05: When this resolves, your opponent loses 3 of whichever of A and B they have less of (3 of each, if they are equal).
 - #150 XT06: When this resolves, if your opponent has more A than you, you take 3 A from your opponent. Otherwise, you get 2 A.
 - #151 XT07: When this resolves, you get 2 A and 1 B, and your opponent loses 1 C. At the start of the next round, your opponent loses 1 C.
-- #152 XT08: When this resolves, your opponent loses 4 A, and your opponent gets 1 B.
+- #152 XT08: When this resolves, your opponent loses 4 A, and you get 1 A, and your opponent gets 1 B.
 - #153 XR01: When this resolves, the target card leaves its field, and you get 2 A and 2 B.
 - #154 XR02: When this resolves, if the target card has a time limit, it leaves its field; otherwise, it does nothing until the end of the next round (if this is the last round, until the end of the game), and you get 2 A and 2 B.
 - #155 XR03: When this resolves, the target card leaves its field, and you get 4 A.
@@ -69,15 +69,15 @@
 - #171 FB07: When this resolves, you get 2 B, and 2 more B for each card in your field.
 - #172 FB09: When this resolves, you get 1 B for each round left in this match, including this one.
 - #173 FB12: When this resolves, your opponent loses 2 B, and you get 2 B.
-- #174 FB14: When this resolves, you get 2 B. At the end of this round, if a card your opponent played this round made you lose any resource, you get 3 more B.
-- #175 FB16: When this resolves, if you played a rule card in the previous round, you get 6 B. Otherwise, you get 4 B.
+- #174 FB14: When this resolves, you get 4 B. At the end of this round, if a card your opponent played this round made you lose any resource, you get 3 more B.
+- #175 FB16: When this resolves, if you played a rule card in the previous round, you get 5 B. Otherwise, you get 4 B.
 - #176 FB21: When this resolves, you get 3 B. If your opponent has more B than you, you get 2 more B.
 - #177 FB23: When this resolves, if your opponent's cards made you lose any resource in the previous round, you get 6 B. Otherwise, you get 4 B.
 - #178 FB25: When this resolves, if your opponent played a rule card this round, you get 5 B. Otherwise, you get 4 B.
 - #179 FB26: When this resolves, you get 4 B. If a card in your field has 1 round left, you get 2 more B.
-- #180 FH01: When this resolves, you get 2 A, and 2 more A for each card in your field.
+- #180 FH01: When this resolves, you get 3 A, and 2 more A for each card in your field.
 - #181 FH02: When this resolves, you get 4 B. If this is the last round, you get 2 more B.
 - #182 FH04: When this resolves, you get 2 A, and 2 more A for each card in your opponent's field.
 - #183 FK03: When this resolves, you get 3 A and 3 B.
-- #184 FK04: When this resolves, you get 3 A and 3 B, and your opponent loses 1 C.
+- #184 FK04: When this resolves, you get 3 A and 3 B.
 - #185 FK05: When this resolves, your score at the end of this match is 2 higher.

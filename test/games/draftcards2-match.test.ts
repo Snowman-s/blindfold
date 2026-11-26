@@ -49,9 +49,9 @@ describe("draftcards2: 同時の解決と守り", () => {
 
   it("速い守りは同じ段の速い札を止めず、普通の札は止める", () => {
     const a = playRound(match(["XP01"], ["XT04"]), [play("XP01"), play("XT04")]);
-    expect(a.p[0].res.C).toBe(2); // 3 - 2 と、次のラウンドの収入 1
+    expect(a.p[0].res.C).toBe(1); // 3 - 3 と、次のラウンドの収入 1
     const b = playRound(match(["XP01"], ["XT02"]), [play("XP01"), play("XT02")]);
-    expect(b.p[0].res.A).toBe(1);
+    expect(b.p[0].res.A).toBe(2); // 取られず、XP01 の 1 A だけ増える
     expect(b.p[1].res.A).toBe(1);
     expect(b.prev![0].stopped).toEqual([id("XT02")]);
   });
@@ -103,7 +103,7 @@ describe("draftcards2: 場と期限", () => {
     const b = s.p[0].res.B;
     s = playRound(s, [play("RC03"), P]);
     expect(s.p[0].field.map((f) => f.id)).toEqual([id("RL01"), id("RC03")]);
-    expect(s.p[0].res.B).toBe(b + 1 + 4); // 入ったときの 1 B と、RC01 が去った 4 B
+    expect(s.p[0].res.B).toBe(b + 2 + 4); // 入ったときの 2 B と、RC01 が去った 4 B
   });
 
   it("ラウンドの終わりは RR → 後で起きる効果 → 期限の順で、期限の切れた札の RR もそのラウンドは読む", () => {

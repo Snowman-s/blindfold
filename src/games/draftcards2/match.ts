@@ -639,7 +639,9 @@ function endOfGame(s: MatchState) {
     const same = ruleOf(s, i, "hand.sameBends");
     if (same) {
       const fieldBends = new Set(s.p[i].field.map((f) => (card(f.id) as RuleCard).bends));
-      if (hand.some((c) => c.kind === "rule" && fieldBends.has(c.bends))) eff.reqs.push({ target: i, res: "A", delta: same.get, src: { ...src, card: same.id } });
+      if (hand.some((c) => c.kind === "rule" && fieldBends.has(c.bends))) {
+        for (const k of ["A", "B"] as const) if (same.get[k]) eff.reqs.push({ target: i, res: k, delta: same.get[k], src: { ...src, card: same.id } });
+      }
     }
     const free = ruleOf(s, i, "hand.freeCheapest");
     if (free) {

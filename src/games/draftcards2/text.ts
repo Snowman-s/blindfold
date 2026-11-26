@@ -217,7 +217,7 @@ function ruleText(r: Rule): string {
     case "hand.freeCheapest":
       return 'at the end of the game, the "When this resolves" sentences of the one-shot card in your hand with the lowest total cost happen, without paying its cost. If several cards are tied, nothing happens. Sentences that refer to a round, the match, a target or a played card do nothing';
     case "hand.sameBends":
-      return `at the end of the game, if a card in your hand bends the same rule as a card in your field, you get ${r.get} A`;
+      return `at the end of the game, if a card in your hand bends the same rule as a card in your field, you get ${getText(r.get)}`;
     case "protect.whenPass":
       return "you are protected in rounds when you pass";
     case "protect.cap":

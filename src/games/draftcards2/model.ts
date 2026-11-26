@@ -99,7 +99,7 @@ export type Rule =
   | { k: "score.perProtectedRound"; max: number }
   | { k: "hand.highestCostA" }
   | { k: "hand.freeCheapest" }
-  | { k: "hand.sameBends"; get: number }
+  | { k: "hand.sameBends"; get: Partial<Record<ScoreRes, number>> }
   | { k: "protect.whenPass" }
   | { k: "protect.cap"; n: number }
   | { k: "protect.always" }

@@ -4,7 +4,7 @@ import { card, effectiveCost, initMatch, legalMoves, type MatchAction, type Matc
 import { type Op, RESOURCES } from "./model";
 
 /**
- * draftcards v2 の軽い見積もり。練習相手（practiceAction）と、釣り合いのシミュレーター（scripts/draftcards2-sim.ts）が使う。
+ * draftcards v2 の軽い見積もり。練習相手（practiceAction）と、釣り合いのシミュレーター（scripts/draftcards-sim.ts）が使う。
  * 練習相手は Workers の CPU 時間（1 回の呼び出しで 10 ms を全員で分ける）に収まる必要があるので、流すのは 1 手につき 1 本だけ（decide）。
  */
 

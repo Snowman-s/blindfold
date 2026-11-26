@@ -1,84 +1,148 @@
-import type { Card } from "./catalog";
+import type { Amount, Bends, Card, Cond, Cost, Op, Res, Rule, RuleCard, OneShotCard, Speed } from "./model";
 
 /**
- * draftcards のカード一覧（catalog）。
- * id は役割ごとにまとめてある: 1〜20 場に残る札（S）、21〜40 一度きりの札（O）、41〜50 隣の人を選ぶ札（P）、
- * 51〜56 隣の場の札を選ぶ札（F）、57〜60 cancel の札（X）。コメントの S01 などはスケルトンのコード。
- * order の帯: X 1〜9、P・F 10〜49、S 50〜99、O 100〜149。
+ * draftcards v2 の catalog。コードは設計書（claude_doc/draftcards-cardfile.md）のもの。
+ * id は 101 から。v1 の 1〜60 は公開済みなので再利用しない。一度割り当てた id は、札を削っても詰めない。
  */
-export const cards: Card[] = [
-  // ---- S: 場に残る札（order 50〜99。C は払わせない）
-  /* S01 */ { id: 1, order: 52, cost: {}, chooses: "none", now: [], stay: { times: 2, each: [{ op: "add", who: "self", res: "A", n: 1 }] } },
-  /* S02 */ { id: 2, order: 60, cost: { B: 2 }, chooses: "none", now: [], stay: { times: 4, each: [{ op: "add", who: "self", res: "B", n: 1 }] } },
-  /* S03 */ { id: 3, order: 64, cost: { B: 1 }, chooses: "none", now: [], stay: { times: 2, each: [{ op: "add", who: "self", res: "A", n: 2 }] } },
-  /* S04 */ { id: 4, order: 68, cost: { A: 1, B: 1 }, chooses: "none", now: [], stay: { times: 2, each: [{ op: "add", who: "self", res: "C", n: 1 }, { op: "add", who: "self", res: "B", n: 1 }] } },
-  /* S05 */ { id: 5, order: 56, cost: {}, chooses: "none", now: [], stay: { times: 2, each: [{ op: "add", who: "self", res: "C", n: 1 }] } },
-  // M1: 場の枚数を掛ける（自分も数える）
-  /* S06 */ { id: 6, order: 72, cost: { B: 2 }, chooses: "none", now: [], stay: { times: 4, each: [{ op: "add", who: "self", res: "A", n: 1, per: "field" }] } },
-  /* S07 */ { id: 7, order: 76, cost: { A: 1, B: 2 }, chooses: "none", now: [], stay: { times: 4, each: [{ op: "add", who: "self", res: "C", n: 1, per: "field" }] } },
-  /* S08 */ { id: 8, order: 54, cost: { B: 3 }, chooses: "none", now: [], stay: { times: 3, each: [{ op: "add", who: "self", res: "B", n: 1, per: "field" }] } },
-  /* S09 */ { id: 9, order: 96, cost: { A: 1, B: 3 }, chooses: "none", now: [], stay: { times: 2, each: [{ op: "add", who: "self", res: "least", n: 1, per: "field" }] } },
-  // M2: 一番少ないリソース
-  /* S10 */ { id: 10, order: 92, cost: { B: 3 }, chooses: "none", now: [{ op: "add", who: "self", res: "B", n: 1 }], stay: { times: 3, each: [{ op: "add", who: "self", res: "least", n: 1 }] } },
-  // 隣・ほかの人を減らす
-  /* S11 */ { id: 11, order: 58, cost: { A: 1 }, chooses: "none", now: [], stay: { times: 2, each: [{ op: "sub", who: "neighbors", res: "C", n: 1 }, { op: "add", who: "self", res: "B", n: 1 }] } },
-  /* S12 */ { id: 12, order: 62, cost: { A: 1 }, chooses: "none", now: [], stay: { times: 2, each: [{ op: "sub", who: "neighbors", res: "B", n: 1 }, { op: "add", who: "self", res: "C", n: 1 }] } },
-  /* S13 */ { id: 13, order: 66, cost: { B: 1 }, chooses: "none", now: [], stay: { times: 2, each: [{ op: "sub", who: "neighbors", res: "A", n: 1 }, { op: "add", who: "self", res: "B", n: 1 }] } },
-  // ほかの人も得る
-  /* S14 */ { id: 14, order: 70, cost: { B: 2 }, chooses: "none", now: [], stay: { times: 4, each: [{ op: "add", who: "self", res: "C", n: 1 }] } },
-  /* S15 */ { id: 15, order: 74, cost: {}, chooses: "none", now: [], stay: { times: 2, each: [{ op: "add", who: "all", res: "C", n: 1 }, { op: "add", who: "self", res: "A", n: 1 }] } },
-  // 重い札・長い札・短い札
-  /* S16 */ { id: 16, order: 84, cost: { A: 1, B: 3 }, chooses: "none", now: [], stay: { times: 4, each: [{ op: "add", who: "self", res: "A", n: 1 }, { op: "add", who: "self", res: "C", n: 1 }] } },
-  /* S17 */ { id: 17, order: 88, cost: { A: 1, B: 1 }, chooses: "none", now: [], stay: { times: 2, each: [{ op: "add", who: "self", res: "C", n: 2 }] } },
-  /* S18 */ { id: 18, order: 98, cost: { A: 2, B: 4 }, chooses: "none", now: [], stay: { times: 3, each: [{ op: "add", who: "self", res: "A", n: 1, per: "field" }, { op: "add", who: "self", res: "C", n: 1, per: "field" }] } },
-  /* S19 */ { id: 19, order: 80, cost: { B: 2 }, chooses: "none", now: [], stay: { times: 5, each: [{ op: "add", who: "self", res: "A", n: 1 }] } },
-  /* S20 */ { id: 20, order: 78, cost: {}, chooses: "none", now: [], stay: { times: 1, each: [{ op: "add", who: "self", res: "C", n: 1 }, { op: "add", who: "self", res: "B", n: 1 }] } },
 
-  // ---- O: 一度きりの札（order 100〜149）
-  /* O01 */ { id: 21, order: 102, cost: {}, chooses: "none", now: [{ op: "add", who: "self", res: "A", n: 2 }], stay: null },
-  /* O02 */ { id: 22, order: 104, cost: {}, chooses: "none", now: [{ op: "add", who: "self", res: "B", n: 1 }, { op: "add", who: "self", res: "C", n: 1 }], stay: null },
-  /* O03 */ { id: 23, order: 140, cost: {}, chooses: "none", now: [{ op: "add", who: "self", res: "least", n: 1 }], stay: null },
-  /* O04 */ { id: 24, order: 120, cost: {}, chooses: "none", now: [{ op: "add", who: "self", res: "C", n: 1, per: "field" }, { op: "add", who: "self", res: "A", n: 1 }], stay: null },
-  /* O05 */ { id: 25, order: 106, cost: {}, chooses: "none", now: [{ op: "add", who: "all", res: "A", n: 1 }, { op: "add", who: "self", res: "C", n: 2 }], stay: null },
-  /* O06 */ { id: 26, order: 108, cost: {}, chooses: "none", now: [{ op: "add", who: "self", res: "A", n: 1 }, { op: "add", who: "self", res: "C", n: 1 }], stay: null },
-  /* O07 */ { id: 27, order: 122, cost: {}, chooses: "none", now: [{ op: "add", who: "self", res: "C", n: 2, per: "field" }], stay: null },
-  /* O08 */ { id: 28, order: 100, cost: {}, chooses: "none", now: [{ op: "sub", who: "neighbors", res: "C", n: 1 }, { op: "add", who: "self", res: "C", n: 1 }], stay: null },
-  /* O09 */ { id: 29, order: 110, cost: { B: 2 }, chooses: "none", now: [{ op: "add", who: "self", res: "A", n: 3 }, { op: "add", who: "self", res: "C", n: 1 }], stay: null },
-  /* O10 */ { id: 30, order: 112, cost: { B: 2 }, chooses: "none", now: [{ op: "add", who: "self", res: "A", n: 2 }, { op: "add", who: "self", res: "C", n: 2 }], stay: null },
-  /* O11 */ { id: 31, order: 114, cost: { A: 1 }, chooses: "none", now: [{ op: "add", who: "self", res: "C", n: 2 }, { op: "add", who: "self", res: "B", n: 1 }], stay: null },
-  /* O12 */ { id: 32, order: 116, cost: { A: 1 }, chooses: "none", now: [{ op: "add", who: "self", res: "C", n: 3 }], stay: null },
-  /* O13 */ { id: 33, order: 124, cost: { C: 1 }, chooses: "none", now: [{ op: "add", who: "self", res: "A", n: 2 }, { op: "add", who: "self", res: "B", n: 2 }], stay: null },
-  /* O14 */ { id: 34, order: 126, cost: { C: 2 }, chooses: "none", now: [{ op: "add", who: "self", res: "A", n: 3 }, { op: "add", who: "self", res: "B", n: 2 }], stay: null },
-  /* O15 */ { id: 35, order: 128, cost: { C: 1 }, chooses: "none", now: [{ op: "add", who: "self", res: "A", n: 4 }], stay: null },
-  /* O16 */ { id: 36, order: 118, cost: { A: 1, B: 1 }, chooses: "none", now: [{ op: "add", who: "self", res: "C", n: 4 }], stay: null },
-  /* O17 */ { id: 37, order: 130, cost: { A: 1, B: 3 }, chooses: "none", now: [{ op: "add", who: "self", res: "A", n: 3 }, { op: "add", who: "self", res: "C", n: 3 }], stay: null },
-  /* O18 */ { id: 38, order: 146, cost: { A: 2 }, chooses: "none", now: [{ op: "add", who: "self", res: "least", n: 2 }], stay: null },
-  /* O19 */ { id: 39, order: 132, cost: {}, chooses: "none", now: [{ op: "add", who: "self", res: "A", n: 2, per: "field" }, { op: "add", who: "self", res: "C", n: 1, per: "field" }], stay: null },
-  /* O20 */ { id: 40, order: 144, cost: { A: 1 }, chooses: "none", now: [{ op: "add", who: "self", res: "least", n: 2, per: "field" }], stay: null },
+const get = (res: Res, n: Amount): Op => ({ op: "get", who: "you", res, n });
+const oppGets = (res: Res, n: Amount): Op => ({ op: "get", who: "opponent", res, n });
+const lose = (res: Res | "smaller", n: Amount): Op => ({ op: "lose", who: "opponent", res, n });
+const selfLose = (res: Res, n: Amount): Op => ({ op: "lose", who: "you", res, n });
+const iff = (cond: Cond, then: Op[], otherwise?: Op[]): Op => (otherwise ? { op: "if", cond, then, else: otherwise } : { op: "if", cond, then });
+/**
+ * ルールの札の入ったときの効果。燃料の 1 C の札と同じ 2 点。
+ * パスと同じ 1 点だと、同じ 1 手で燃料を出す方が得だった（シミュレーション 1 回目でルールの札は平均 −5pt。+1 C でも変わらなかった）。
+ */
+const ENTER_AB: Op[] = [get("A", 2), get("B", 2)];
 
-  // ---- P: 隣の人を選ぶ札（order 10〜49。選んだ人が失うのは合計 1 まで、自分が得るのは 2 以上）
-  /* P01 */ { id: 41, order: 30, cost: {}, chooses: "player", now: [{ op: "move", res: "A", n: 1 }, { op: "add", who: "self", res: "A", n: 1 }], stay: null },
-  /* P02 */ { id: 42, order: 34, cost: { B: 1 }, chooses: "player", now: [{ op: "move", res: "C", n: 1 }, { op: "add", who: "self", res: "A", n: 1 }], stay: null },
-  /* P03 */ { id: 43, order: 38, cost: { B: 1 }, chooses: "player", now: [{ op: "move", res: "C", n: 1 }, { op: "add", who: "self", res: "C", n: 1 }], stay: null },
-  /* P04 */ { id: 44, order: 12, cost: { B: 1 }, chooses: "player", now: [{ op: "sub", who: "chosen", res: "B", n: 1 }, { op: "add", who: "self", res: "C", n: 2 }], stay: null },
-  /* P05 */ { id: 45, order: 22, cost: {}, chooses: "player", now: [{ op: "sub", who: "chosen", res: "C", n: 1 }, { op: "add", who: "self", res: "A", n: 2 }], stay: null },
-  /* P06 */ { id: 46, order: 42, cost: { B: 2 }, chooses: "player", now: [{ op: "move", res: "B", n: 1 }, { op: "add", who: "self", res: "A", n: 1 }, { op: "add", who: "self", res: "C", n: 1 }], stay: null },
-  /* P07 */ { id: 47, order: 26, cost: { B: 1 }, chooses: "player", now: [{ op: "sub", who: "chosen", res: "C", n: 1 }, { op: "add", who: "self", res: "C", n: 2 }, { op: "add", who: "self", res: "A", n: 1, per: "field" }], stay: null },
-  /* P08 */ { id: 48, order: 44, cost: { B: 2 }, chooses: "player", now: [{ op: "move", res: "A", n: 1 }, { op: "add", who: "self", res: "A", n: 1 }, { op: "add", who: "self", res: "C", n: 1 }, { op: "add", who: "self", res: "B", n: 1 }], stay: null },
-  /* P09 */ { id: 49, order: 46, cost: { B: 2 }, chooses: "player", now: [{ op: "move", res: "C", n: 1 }, { op: "add", who: "self", res: "C", n: 1 }, { op: "add", who: "self", res: "B", n: 1 }], stay: null },
-  /* P10 */ { id: 50, order: 48, cost: { B: 1 }, chooses: "player", now: [{ op: "add", who: "chosen", res: "C", n: 1 }, { op: "add", who: "self", res: "A", n: 3 }], stay: null },
+function rule(id: number, code: string, cost: Cost, bends: Bends, stay: number | null, resolves: Op[], r: Rule): RuleCard {
+  return { id, code, kind: "rule", cost, speed: "normal", chooses: "none", bends, stay, resolves, rule: r };
+}
+function shot(id: number, code: string, cost: Cost, resolves: Op[], opts: { speed?: Speed; chooses?: "card" } = {}): OneShotCard {
+  return { id, code, kind: "oneShot", cost, speed: opts.speed ?? "normal", chooses: opts.chooses ?? "none", resolves };
+}
 
-  // ---- F: 隣の場の札を選ぶ札（order 10〜49）
-  /* F01 */ { id: 51, order: 14, cost: {}, chooses: "card", now: [{ op: "remove" }, { op: "add", who: "self", res: "B", n: 2 }], stay: null },
-  /* F02 */ { id: 52, order: 18, cost: { B: 1 }, chooses: "card", now: [{ op: "remove" }, { op: "add", who: "self", res: "C", n: 1 }, { op: "add", who: "self", res: "A", n: 1 }], stay: null },
-  /* F03 */ { id: 53, order: 20, cost: { B: 1 }, chooses: "card", now: [{ op: "remove" }, { op: "add", who: "self", res: "C", n: 2 }], stay: null },
-  /* F04 */ { id: 54, order: 24, cost: { B: 1 }, chooses: "card", now: [{ op: "remove" }, { op: "add", who: "self", res: "least", n: 1 }], stay: null },
-  /* F05 */ { id: 55, order: 28, cost: {}, chooses: "card", now: [{ op: "remove" }, { op: "add", who: "self", res: "C", n: 1, per: "field" }, { op: "add", who: "self", res: "A", n: 1 }], stay: null },
-  /* F06 */ { id: 56, order: 36, cost: { B: 2 }, chooses: "card", now: [{ op: "remove" }, { op: "add", who: "self", res: "C", n: 2 }, { op: "add", who: "self", res: "A", n: 1 }], stay: null },
-
-  // ---- X: cancel の札（order 1〜9）
-  /* X01 */ { id: 57, order: 2, cost: {}, chooses: "none", now: [{ op: "cancel" }, { op: "add", who: "self", res: "A", n: 1 }], stay: null },
-  /* X02 */ { id: 58, order: 4, cost: { B: 1 }, chooses: "none", now: [{ op: "cancel" }, { op: "add", who: "self", res: "C", n: 2 }], stay: null },
-  /* X03 */ { id: 59, order: 6, cost: { A: 1 }, chooses: "none", now: [{ op: "cancel" }, { op: "add", who: "self", res: "least", n: 1 }], stay: null },
-  /* X04 */ { id: 60, order: 8, cost: {}, chooses: "none", now: [{ op: "cancel" }, { op: "add", who: "self", res: "C", n: 1 }], stay: null },
+const RULES: RuleCard[] = [
+  // pass
+  rule(101, "RP01", {}, "pass", null, ENTER_AB, { k: "pass.also", get: { C: 1 } }),
+  rule(102, "RP03", {}, "pass", 3, ENTER_AB, { k: "pass.instead", get: { A: 2, B: 2 } }),
+  rule(103, "RP04", { C: 1 }, "pass", null, ENTER_AB, { k: "pass.aPerField" }),
+  // 104 RP06 は保留（パスの割合が 11〜16% で、パスのたびに効くルールが働かない。id は詰めない）
+  rule(105, "RP08", {}, "pass", null, ENTER_AB, { k: "pass.bonusIfOpponentPlays", get: { A: 1, B: 1 } }),
+  // hand
+  rule(106, "RH01", { C: 3 }, "hand", null, ENTER_AB, { k: "hand.highestCostA" }),
+  rule(107, "RH04", { C: 3 }, "hand", null, ENTER_AB, { k: "hand.freeCheapest" }),
+  rule(108, "RH06", { C: 2 }, "hand", null, ENTER_AB, { k: "hand.sameBends", get: { B: 2 } }),
+  // score
+  rule(109, "RS01", { C: 1 }, "score", null, [], { k: "score.perField" }),
+  rule(110, "RS03", { B: 1 }, "score", null, [get("C", 3)], { k: "score.aVsBPlusC" }),
+  rule(111, "RS04", { C: 1 }, "score", null, ENTER_AB, { k: "score.perHeavy", atLeast: 3 }),
+  rule(112, "RS05", { C: 1 }, "score", null, ENTER_AB, { k: "score.perStoppedRound", max: 2 }),
+  // protect
+  rule(113, "RG01", {}, "protect", null, ENTER_AB, { k: "protect.whenPass" }),
+  rule(114, "RG03", { C: 1 }, "protect", null, ENTER_AB, { k: "protect.cap", n: 2 }),
+  rule(115, "RG04", { C: 1 }, "protect", 1, ENTER_AB, { k: "protect.always" }),
+  rule(116, "RG05", {}, "protect", null, ENTER_AB, { k: "protect.fromFast" }),
+  rule(117, "RG07", {}, "protect", null, ENTER_AB, { k: "protect.hidePass" }),
+  // roundEnd
+  rule(118, "RR01", { C: 1 }, "roundEnd", null, ENTER_AB, { k: "roundEnd", cond: { c: "opponentPlayedCostAtLeast", n: 3 }, ops: [get("B", 2)] }),
+  rule(119, "RR02", {}, "roundEnd", null, ENTER_AB, { k: "roundEnd", cond: { c: "opponentPlayedFast" }, ops: [get("A", 3)] }),
+  rule(120, "RR03", { C: 1 }, "roundEnd", null, ENTER_AB, { k: "roundEnd", cond: { c: "playedByOpponentMadeYouLose" }, ops: [lose("C", 1)] }),
+  rule(121, "RR04", { C: 3 }, "roundEnd", null, ENTER_AB, { k: "roundEnd", cond: { c: "opponentPlayedCostlier" }, ops: [get("B", 2)] }),
+  rule(122, "RR05", { C: 3 }, "roundEnd", null, ENTER_AB, { k: "roundEnd", cond: { c: "opponentPlayedRule" }, ops: [get("A", 1)] }),
+  rule(123, "RR06", {}, "roundEnd", null, ENTER_AB, { k: "roundEnd", cond: { c: "protectionStopped" }, ops: [get("B", 3)] }),
+  // leave
+  rule(124, "RL01", { C: 2 }, "leave", null, ENTER_AB, { k: "leave.another", ops: [get("B", 2)] }),
+  rule(125, "RL02", { C: 1 }, "leave", null, ENTER_AB, { k: "leave.extend" }),
+  // attack
+  rule(126, "RA01", {}, "attack", null, ENTER_AB, { k: "attack.more", n: 1 }),
+  rule(127, "RA02", {}, "attack", null, ENTER_AB, { k: "attack.getC", n: 1 }),
+  rule(128, "RA03", { C: 2 }, "attack", null, ENTER_AB, { k: "attack.ignoreProtect" }),
+  // cost
+  rule(129, "RC01", {}, "cost", 3, ENTER_AB, { k: "cost.less", n: 1 }),
+  rule(130, "RC03", { C: 1 }, "cost", null, ENTER_AB, { k: "cost.less", n: 2, atLeast: 3 }),
+  rule(131, "RC04", {}, "cost", 1, ENTER_AB, { k: "cost.partialC" }),
+  // 132 RC07 は保留（出された割合 0.05〜0.09。id は詰めない）
+  // income
+  rule(133, "RI01", {}, "income", 3, ENTER_AB, { k: "income.more", n: 1 }),
+  rule(134, "RI02", { C: 2 }, "income", 2, ENTER_AB, { k: "income.instead", get: { A: 1 } }),
+  rule(135, "RI03", {}, "income", 2, ENTER_AB, { k: "income.instead", get: { C: 3 } }),
+  rule(136, "RI04", { C: 1 }, "income", null, ENTER_AB, { k: "income.perField" }),
+  rule(137, "RI06", {}, "income", null, ENTER_AB, { k: "income.share", you: 2, opponent: 1 }),
 ];
+
+const fast = { speed: "fast" } as const;
+const target = { chooses: "card" } as const;
+
+const ONE_SHOTS: OneShotCard[] = [
+  // XP
+  shot(138, "XP01", { C: 1 }, [{ op: "protect" }, get("A", 2), get("B", 2)], fast),
+  shot(139, "XP02", { C: 1 }, [{ op: "protect" }, get("A", 1), get("B", 2), { op: "later", at: "endOfRound", ops: [iff({ c: "protectionStopped" }, [get("A", 4)])] }], fast),
+  shot(140, "XP03", { C: 1 }, [get("A", 2), get("B", 2), { op: "later", at: "endOfRound", ops: [{ op: "getBack" }] }]),
+  shot(141, "XP04", { C: 1 }, [get("A", 1), get("B", 1), { op: "costUp", n: 2 }], fast),
+  shot(142, "XP05", { C: 2 }, [get("A", 1), get("B", 1), { op: "counter", kind: "oneShot" }], fast),
+  shot(143, "XP06", { C: 1 }, [iff({ c: "opponentPlayedCostAtLeast", n: 3 }, [get("A", 6)], [get("A", 4)])]),
+  shot(144, "XP07", { C: 1 }, [get("A", 1), get("B", 1), { op: "counter", kind: "rule" }], fast),
+  shot(145, "XP08", { C: 1 }, [get("A", 2), get("B", 2), iff({ c: "opponentPassed" }, [lose("B", 2)])]),
+  // XT
+  shot(146, "XT02", { C: 1 }, [{ op: "take", res: "A", n: 3 }]),
+  shot(147, "XT03", { C: 2 }, [{ op: "take", res: "B", n: 2 }, get("A", 1)]),
+  shot(148, "XT04", { C: 1 }, [lose("C", 3), get("B", 1)], fast),
+  shot(149, "XT05", { C: 1 }, [lose("smaller", 3)]),
+  shot(150, "XT06", { C: 1 }, [iff({ c: "opponentHasMore", res: "A" }, [{ op: "take", res: "A", n: 3 }], [get("A", 2)])]),
+  shot(151, "XT07", { C: 1 }, [get("A", 2), get("B", 1), lose("C", 1), { op: "later", at: "nextRoundStart", ops: [lose("C", 1)] }]),
+  shot(152, "XT08", { C: 1 }, [lose("A", 4), get("A", 1), oppGets("B", 1)]),
+  // XR
+  shot(153, "XR01", { C: 1 }, [{ op: "remove", onlyTimed: false }, get("A", 2), get("B", 2)], target),
+  shot(154, "XR02", { C: 1 }, [{ op: "remove", onlyTimed: true }, { op: "suppress" }, get("A", 2), get("B", 2)], target),
+  shot(155, "XR03", { C: 1 }, [{ op: "remove", onlyTimed: false }, get("A", 4)], target),
+  shot(156, "XR04", { C: 1 }, [{ op: "suppress" }, get("A", 2), get("B", 2)], target),
+  // FA
+  shot(157, "FA01", { C: 1 }, [get("A", 4)]),
+  shot(158, "FA06", { C: 4 }, [get("A", 10)]),
+  shot(159, "FA08", {}, [iff({ c: "cardLeftYourFieldPrev" }, [get("A", 6)], [get("A", 4)])]),
+  shot(160, "FA09", { C: 2 }, [get("A", { per: "cAfterPaying", times: 1, max: 3, plus: 4 })]),
+  shot(161, "FA10", {}, [{ op: "drainC", perC: 2, max: 4, plus: 2 }]),
+  shot(162, "FA11", { C: 1 }, [iff({ c: "youPlayedCostAtLeastPrev", n: 3 }, [get("A", 6)], [get("A", 4)])]),
+  shot(163, "FA12", {}, [get("A", 5), selfLose("B", 1)]),
+  shot(164, "FA14", { C: 1 }, [iff({ c: "opponentHasLess", res: "B" }, [get("A", 6)], [get("A", 4)])]),
+  shot(165, "FA15", { C: 2 }, [iff({ c: "opponentHasMore", res: "A" }, [get("A", 7)], [get("A", 5)])]),
+  shot(166, "FA17", {}, [iff({ c: "opponentPlayedFast" }, [get("A", 6)], [get("A", 4)])]),
+  shot(167, "FA18", { C: 1 }, [iff({ c: "youPassedPrev" }, [get("A", 6)], [get("A", 4)])]),
+  shot(168, "FA19", { C: 2 }, [get("A", 3), { op: "later", at: "nextRoundStart", ops: [get("A", 3)] }]),
+  // FB
+  shot(169, "FB03", { C: 1 }, [get("B", 4)]),
+  shot(170, "FB06", { C: 4 }, [get("B", 7)]),
+  shot(171, "FB07", { C: 1 }, [get("B", { per: "yourFieldCards", times: 2, plus: 2 })]),
+  shot(172, "FB09", { C: 2 }, [get("B", { per: "roundsLeftIncludingThis", times: 1 })]),
+  shot(173, "FB12", { C: 1 }, [lose("B", 2), get("B", 2)]),
+  shot(174, "FB14", { C: 1 }, [get("B", 4), { op: "later", at: "endOfRound", ops: [iff({ c: "playedByOpponentMadeYouLose" }, [get("B", 3)])] }]),
+  shot(175, "FB16", { C: 2 }, [iff({ c: "youPlayedRulePrev" }, [get("B", 5)], [get("B", 4)])]),
+  shot(176, "FB21", { C: 1 }, [get("B", 3), iff({ c: "opponentHasMore", res: "B" }, [get("B", 2)])]),
+  shot(177, "FB23", { C: 1 }, [iff({ c: "lostToOpponentPrev" }, [get("B", 6)], [get("B", 4)])]),
+  shot(178, "FB25", { C: 1 }, [iff({ c: "opponentPlayedRule" }, [get("B", 5)], [get("B", 4)])]),
+  shot(179, "FB26", { C: 1 }, [get("B", 4), iff({ c: "fieldCardWithRoundsLeft", n: 1 }, [get("B", 2)])]),
+  // FH・FK
+  shot(180, "FH01", { C: 1 }, [get("A", { per: "yourFieldCards", times: 2, plus: 3 })]),
+  shot(181, "FH02", { C: 2 }, [get("B", 4), iff({ c: "lastRound" }, [get("B", 2)])]),
+  shot(182, "FH04", { C: 2 }, [get("A", { per: "opponentFieldCards", times: 2, plus: 3 })]),
+  shot(183, "FK03", { C: 3, A: 1 }, [get("A", 3), get("B", 3)]),
+  shot(184, "FK04", { C: 4 }, [get("A", 3), get("B", 3)]),
+  shot(185, "FK05", {}, [{ op: "scoreBonus", n: 2 }]),
+];
+
+/** catalog を 90 枚以上にするために足した札（2026-11-26）。薄かった「削る > 重く回す」と重く回すの見返りを埋める。 */
+const ADDED: Card[] = [
+  rule(186, "RI07", { C: 2 }, "income", 3, ENTER_AB, { k: "income.opponentLess", n: 1 }),
+  shot(187, "XT09", { C: 1 }, [get("A", 1), get("B", 1), iff({ c: "opponentHasAtLeast", res: "C", n: 3 }, [lose("C", 2)], [lose("C", 1)])], fast),
+  shot(188, "XT10", { C: 1 }, [{ op: "take", res: "A", n: 1 }, { op: "take", res: "B", n: 1 }, lose("C", 1)]),
+  shot(189, "FK06", { C: 6 }, [get("A", 4), get("B", 4)]),
+  shot(190, "FA20", { C: 3 }, [get("A", 4), get("A", { per: "cAfterPaying", times: 1, max: 2 }), get("B", { per: "cAfterPaying", times: 1, max: 2 })]),
+  rule(191, "RC08", { C: 1 }, "cost", 1, ENTER_AB, { k: "cost.less", n: 2 }),
+  rule(192, "RL03", { C: 1 }, "leave", null, ENTER_AB, { k: "leave.expired", ops: [get("A", 3)] }),
+  shot(193, "XR05", {}, [{ op: "remove", onlyTimed: false }, get("A", 2), get("B", 2), oppGets("C", 2)], target),
+  rule(194, "RG08", { C: 1 }, "protect", null, ENTER_AB, { k: "protect.fromCheap", atMost: 2 }),
+];
+
+export const CARDS: Card[] = [...RULES, ...ONE_SHOTS, ...ADDED];

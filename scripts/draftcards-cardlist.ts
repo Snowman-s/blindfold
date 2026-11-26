@@ -2,12 +2,12 @@
  * draftcards v2 の catalog を Markdown の表にする（配らない。設計資料用）。
  * 手で書いた一覧はコードとずれるので、資料の一覧はいつもこれで作り直す。
  *
- *   pnpm tsx scripts/draftcards2-cardlist.ts > <出力先>.md
+ *   pnpm tsx scripts/draftcards-cardlist.ts > <出力先>.md
  */
-import { CARDS } from "../src/games/draftcards2/cards";
-import { RESOURCES } from "../src/games/draftcards2/model";
-import { cardText } from "../src/games/draftcards2/text";
-import { DIRECTION_LABEL, directionOf } from "./draftcards2-directions";
+import { CARDS } from "../src/games/draftcards/cards";
+import { RESOURCES } from "../src/games/draftcards/model";
+import { cardText } from "../src/games/draftcards/text";
+import { DIRECTION_LABEL, directionOf } from "./draftcards-directions";
 
 const cost = (c: (typeof CARDS)[number]) =>
   RESOURCES.filter((k) => c.cost[k]).map((k) => `${c.cost[k]} ${k}`).join(", ") || "0";

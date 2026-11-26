@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { CARDS } from "../../src/games/draftcards2/cards";
-import { bendsOf } from "../../src/games/draftcards2/model";
-import { cardText } from "../../src/games/draftcards2/text";
+import { CARDS } from "../../src/games/draftcards/cards";
+import { bendsOf } from "../../src/games/draftcards/model";
+import { cardText } from "../../src/games/draftcards/text";
 
-describe("draftcards2 catalog", () => {
+describe("draftcards catalog", () => {
   it("id とコードは重ならず、id は v1 の 1〜60 を使わない", () => {
     expect(new Set(CARDS.map((c) => c.id)).size).toBe(CARDS.length);
     expect(new Set(CARDS.map((c) => c.code)).size).toBe(CARDS.length);
@@ -31,6 +31,6 @@ describe("draftcards2 catalog", () => {
 
   it("生成した英文（変えたら差分を読んで確かめる）", async () => {
     const lines = CARDS.map((c) => `- #${c.id} ${c.code}: ${cardText(c).join(" / ")}`);
-    await expect(`${lines.join("\n")}\n`).toMatchFileSnapshot("./__snapshots__/draftcards2-texts.md");
+    await expect(`${lines.join("\n")}\n`).toMatchFileSnapshot("./__snapshots__/draftcards-texts.md");
   });
 });

@@ -4,7 +4,6 @@ import { highcard } from "./highcard";
 import { frontier } from "./frontier";
 import { liarsdice } from "./liarsdice";
 import { draftcards } from "./draftcards";
-import { draftcards2 } from "./draftcards2";
 
 export type { AnyGame } from "./types";
 
@@ -18,7 +17,6 @@ export const games: Record<string, AnyGame> = {
   [frontier.id]: frontier,
   [liarsdice.id]: liarsdice,
   [draftcards.id]: draftcards,
-  [draftcards2.id]: draftcards2,
 };
 
 /**

@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { draftcards2 } from "../../src/games/draftcards2";
-import { CARDS } from "../../src/games/draftcards2/cards";
-import { DECK_SIZE, type LeagueState, PACK_SIZE, PACKS, standings } from "../../src/games/draftcards2/league";
-import { cardSchema } from "../../src/games/draftcards2/schemas";
+import { draftcards } from "../../src/games/draftcards";
+import { CARDS } from "../../src/games/draftcards/cards";
+import { DECK_SIZE, type LeagueState, PACK_SIZE, PACKS, standings } from "../../src/games/draftcards/league";
+import { cardSchema } from "../../src/games/draftcards/schemas";
 import { GameError } from "../../src/games/types";
 import { createRng, rngForTurn } from "../../src/lib/rng";
 
-// リーグ（ドラフト・デッキ選び・回戦・抜けたとき）の規則。1 試合の規則は draftcards2-match.test.ts、共通の検査は all-games.test.ts。
+// リーグ（ドラフト・デッキ選び・回戦・抜けたとき）の規則。1 試合の規則は draftcards-match.test.ts、共通の検査は all-games.test.ts。
 
-const g = draftcards2;
+const g = draftcards;
 const P2 = ["p1", "p2"];
 const P3 = ["p1", "p2", "p3"];
 const P4 = ["p1", "p2", "p3", "p4"];
@@ -46,7 +46,7 @@ function checkViews(s: LeagueState) {
   }
 }
 
-describe("draftcards2 catalog (public shape)", () => {
+describe("draftcards catalog (public shape)", () => {
   it("every card satisfies the public card schema", () => {
     for (const c of g.catalog!.items) expect(cardSchema.safeParse(c).error?.issues).toBeUndefined();
     expect(g.catalog!.items).toHaveLength(CARDS.length);
@@ -57,7 +57,7 @@ describe("draftcards2 catalog (public shape)", () => {
   });
 });
 
-describe("draftcards2 league", () => {
+describe("draftcards league", () => {
   it.each([
     [2, P2],
     [3, P3],
@@ -152,7 +152,7 @@ describe("draftcards2 league", () => {
   });
 });
 
-describe("draftcards2 hidden information", () => {
+describe("draftcards hidden information", () => {
   it("nobody else sees your pack, pool, deck, hand or unrevealed move", () => {
     const s0 = run(P2, "hide", { until: (x) => x.phase === "match" && x.tables[0]!.match!.round === 2 });
     const s = g.apply(s0, "p1", g.practiceAction!(s0, "p1", createRng("1")), createRng("1"));
@@ -188,7 +188,7 @@ describe("draftcards2 hidden information", () => {
   });
 });
 
-describe("draftcards2 leaving", () => {
+describe("draftcards leaving", () => {
   it("2 players: the other player wins at once", () => {
     for (const phase of ["draft", "deck", "match"] as const) {
       const s = run(P2, `l2:${phase}`, { until: (x) => x.phase === phase });
@@ -242,7 +242,7 @@ describe("draftcards2 leaving", () => {
   });
 });
 
-describe("draftcards2 practice opponent", () => {
+describe("draftcards practice opponent", () => {
   it("decides fast enough for the free plan (both tables resolving and three bots choosing)", () => {
     // 1 回の呼び出しで 10 ms を全員で分ける。最後の 1 人の手（両卓の解決）と、続く 3 人の練習相手の選択をまとめて測る。
     // 最大値は GC で揺れるので、上位 1% の値で見る

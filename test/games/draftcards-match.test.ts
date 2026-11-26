@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CARDS } from "../../src/games/draftcards2/cards";
-import { initMatch, type MatchAction, type MatchState, playRound, score } from "../../src/games/draftcards2/match";
+import { CARDS } from "../../src/games/draftcards/cards";
+import { initMatch, type MatchAction, type MatchState, playRound, score } from "../../src/games/draftcards/match";
 
 const id = (code: string): number => {
   const c = CARDS.find((x) => x.code === code);
@@ -17,7 +17,7 @@ function match(a: string[], b: string[]): MatchState {
 }
 const run = (s: MatchState, rounds: [MatchAction, MatchAction][]) => rounds.reduce((x, r) => playRound(x, r), s);
 
-describe("draftcards2: 数字の基準", () => {
+describe("draftcards: 数字の基準", () => {
   it("全部パスすると A 6 / B 6 / C 7 で 6 点", () => {
     const s = run(match([], []), Array.from({ length: 5 }, () => [P, P] as [MatchAction, MatchAction]));
     expect(s.over).toBe(true);
@@ -39,7 +39,7 @@ describe("draftcards2: 数字の基準", () => {
   });
 });
 
-describe("draftcards2: 同時の解決と守り", () => {
+describe("draftcards: 同時の解決と守り", () => {
   it("失う量は払った後の値で止まり、取る札は実際に失わせた分だけ得る", () => {
     // R1: 相手の B は 1。XT03 は 3 B を取ろうとするが 1 しか取れない
     const s = playRound(match(["XT03"], []), [play("XT03"), play("FA01")]);
@@ -84,7 +84,7 @@ describe("draftcards2: 同時の解決と守り", () => {
   });
 });
 
-describe("draftcards2: 場と期限", () => {
+describe("draftcards: 場と期限", () => {
   it("期限 2 の札は、入った次のラウンドから 2 ラウンドあって、その終わりに去る", () => {
     let s = playRound(match(["RI03"], []), [play("RI03"), P]);
     expect(s.p[0].field.map((f) => f.id)).toEqual([id("RI03")]);

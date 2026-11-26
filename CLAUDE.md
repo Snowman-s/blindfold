@@ -60,7 +60,7 @@ src/
     highcard/         # Card game with hidden information + simultaneous turns
     frontier/         # 2-4 player territory game on a generated graph (simultaneous orders, game options, no legalActions, onTimeout / onResign; map.ts = symmetric map generation)
     liarsdice/        # 2-6 player bluffing dice game (hidden dice, sequential turns, game options, no legalActions; minBids in the view, onTimeout / onResign drop the player and reroll)
-    draftcards/       # 2-4 player draft card game with no names (simultaneous picks and plays, catalog of cards as data; cards.ts = the cards, catalog.ts = card schema, constants.ts = numbers the docs are built from)
+    draftcards/       # 2-4 player draft card game with no names (draft, then a round-robin league of 1-on-1 matches; all turns simultaneous, no legalActions, catalog of cards as data; model.ts = card IR, cards.ts = the cards, text.ts = IR → English sentences, match.ts = one match, league.ts = draft / league / leaving, practice.ts = practice opponent's estimates, schemas.ts = action / view / card schemas)
   lib/
     rng.ts            # Seeded PRNG (string seed → cyrb128 → sfc32; 128-bit state)
     auth.ts           # Issuing and verifying player tokens
@@ -81,7 +81,9 @@ bots/
   random-bot.ts       # Bot that picks a random legal move (runs in Node)
   bot-core.ts         # WS loop (shared by the CLI and tests)
 scripts/
-  draftcards-sim.ts   # Balance simulator for draftcards (bot vs bot, many games fast; resolves like the engine). Not deployed
+  draftcards-sim.ts   # Balance simulator for draftcards (bot vs bot, many leagues fast; uses the engine directly). Not deployed
+  draftcards-directions.ts # Draft directions (archetypes) used only by the simulator
+  draftcards-cardlist.ts   # Prints the card list as Markdown
 migrations/           # D1 migrations
 test/
 doc/openapi.json      # Snapshot of the OpenAPI spec

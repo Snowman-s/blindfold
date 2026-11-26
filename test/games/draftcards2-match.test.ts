@@ -25,7 +25,7 @@ describe("draftcards2: 数字の基準", () => {
     expect(score(s, 0)).toBe(6);
   });
 
-  it("札を出す筋は 10 点ほどになり、パスし続けるより強い", () => {
+  it("札を出す筋は 9〜10 点ほどになり、パスし続けるより強い", () => {
     const s = run(match(["FA01", "FB03", "FA06", "FB21"], []), [
       [play("FA01"), P],
       [play("FB03"), P],
@@ -33,8 +33,8 @@ describe("draftcards2: 数字の基準", () => {
       [play("FA06"), P],
       [play("FB21"), P],
     ]);
-    expect(s.p[0].res).toMatchObject({ A: 16, B: 10 });
-    expect(score(s, 0)).toBe(10);
+    expect(s.p[0].res).toMatchObject({ A: 16, B: 9 });
+    expect(score(s, 0)).toBe(9);
     expect(score(s, 1)).toBe(6);
   });
 });

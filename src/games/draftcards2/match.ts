@@ -32,8 +32,8 @@ export interface PlayerState {
   scoreBonus: number;
   /** 試合中に出すと決めた、費用の合計が 3 以上の札の数（RS04）。 */
   heavyPlayed: number;
-  /** 守られていたラウンドの数（RS05）。 */
-  protectedRounds: number;
+  /** 守りが相手の札を止めたラウンドの数（RS05）。 */
+  stoppedRounds: number;
 }
 
 /** そのラウンドに起きたことの記録。条件（前のラウンド・このラウンド）が読む。 */
@@ -557,7 +557,7 @@ function roundEnd(s: MatchState) {
   const le = emptyEffects();
   for (const l of due) evalOps(s, l.owner, { owner: l.owner, card: l.card, fast: false, played: false }, l.ops, null, le);
   finishStep(s, le);
-  for (const i of [0, 1] as Side[]) if (isProtected(s, i)) s.p[i].protectedRounds++;
+  for (const i of [0, 1] as Side[]) if (s.cur[i].stopped.length > 0) s.p[i].stoppedRounds++;
   // 期限: 入ったラウンドの後、ラウンドの終わりごとに 1 減る。RL02 は持ち主のほかの札を 1 ラウンド延ばす
   const ex = emptyEffects();
   for (const i of [0, 1] as Side[]) {
@@ -583,7 +583,7 @@ export function initMatch(decks: [number[], number[]]): MatchState {
     field: [],
     scoreBonus: 0,
     heavyPlayed: 0,
-    protectedRounds: 0,
+    stoppedRounds: 0,
   });
   const s: MatchState = { round: 1, over: false, p: [player(decks[0]), player(decks[1])], cur: [emptyRecord(), emptyRecord()], prev: null, later: [] };
   roundStart(s);
@@ -672,8 +672,8 @@ export function score(s: MatchState, i: Side): number {
   let n = base + p.scoreBonus;
   if (ruleOf(s, i, "score.perField")) n += p.field.length;
   if (ruleOf(s, i, "score.perHeavy")) n += p.heavyPlayed;
-  const prot = ruleOf(s, i, "score.perProtectedRound");
-  if (prot) n += Math.min(prot.max, p.protectedRounds);
+  const stopped = ruleOf(s, i, "score.perStoppedRound");
+  if (stopped) n += Math.min(stopped.max, p.stoppedRounds);
   return n;
 }
 

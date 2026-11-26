@@ -98,7 +98,7 @@ export type Rule =
   | { k: "score.perField" }
   | { k: "score.aVsBPlusC" }
   | { k: "score.perHeavy"; atLeast: number }
-  | { k: "score.perProtectedRound"; max: number }
+  | { k: "score.perStoppedRound"; max: number }
   | { k: "hand.highestCostA" }
   | { k: "hand.freeCheapest" }
   | { k: "hand.sameBends"; get: Partial<Record<ScoreRes, number>> }

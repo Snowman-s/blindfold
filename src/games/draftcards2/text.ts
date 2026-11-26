@@ -218,8 +218,8 @@ function ruleText(r: Rule): string {
       return "your score is the smaller of two numbers: A, and B plus C";
     case "score.perHeavy":
       return `your score is 1 higher for each card that costs ${r.atLeast} or more that you played in this match`;
-    case "score.perProtectedRound":
-      return `your score is 1 higher for each round of this match in which you were protected (at most ${r.max})`;
+    case "score.perStoppedRound":
+      return `your score is 1 higher for each round of this match in which your protection stopped a card of your opponent's (at most ${r.max})`;
     case "hand.highestCostA":
       return "at the end of the game, you get A equal to the highest total cost among the cards in your hand";
     case "hand.freeCheapest":

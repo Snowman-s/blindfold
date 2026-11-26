@@ -267,6 +267,10 @@ function test(s: MatchState, owner: Side, c: Cond): boolean {
       return oppPlayed !== null && oppPlayed.kind === "rule";
     case "opponentPlayedCard":
       return oppPlayed !== null;
+    case "opponentPlayedCostlier": {
+      const mine = s.cur[owner].played;
+      return oppPlayed !== null && mine !== null && totalCost(oppPlayed) > totalCost(card(mine.id));
+    }
     case "youAreProtected":
       return isProtected(s, owner);
     case "protectionStopped":

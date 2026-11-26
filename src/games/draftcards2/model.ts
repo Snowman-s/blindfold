@@ -38,6 +38,8 @@ export type Cond =
   | { c: "opponentPlayedFast" }
   | { c: "opponentPlayedRule" }
   | { c: "opponentPlayedCard" }
+  /** 両者が札を出し、相手の札の費用の合計の方が大きい。 */
+  | { c: "opponentPlayedCostlier" }
   | { c: "youAreProtected" }
   | { c: "protectionStopped" }
   | { c: "playedByOpponentMadeYouLose" }

@@ -50,6 +50,8 @@ export function condText(c: Cond): string {
       return "your opponent played a rule card this round";
     case "opponentPlayedCard":
       return "your opponent played a card this round";
+    case "opponentPlayedCostlier":
+      return "your opponent played a card that costs more than the card you played this round";
     case "youAreProtected":
       return "you are protected this round";
     case "protectionStopped":
@@ -136,7 +138,13 @@ function opsText(ops: Op[], gained: Set<Res> = new Set()): string[] {
         gained.add("A");
         break;
       case "remove":
-        clauses.push(o.onlyTimed ? "if the target card has a time limit, it leaves its field" : "the target card leaves its field");
+        // 期限のある札だけを外し、続けて止める札は「なければ止まる」と 1 文で書く（XR02）
+        if (o.onlyTimed && ops[i + 1]?.op === "suppress") {
+          clauses.push(
+            "if the target card has a time limit, it leaves its field; otherwise, it does nothing until the end of the next round (if this is the last round, until the end of the game)",
+          );
+          i++;
+        } else clauses.push(o.onlyTimed ? "if the target card has a time limit, it leaves its field" : "the target card leaves its field");
         break;
       case "suppress":
         clauses.push("the target card does nothing until the end of the next round (if this is the last round, until the end of the game)");

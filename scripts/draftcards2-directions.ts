@@ -17,9 +17,9 @@ export const DIRECTION_LABEL: Record<Direction, string> = {
 const BY_DIRECTION: Record<Direction, string[]> = {
   heavy: ["RP01", "RH01", "RS03", "RS04", "RL02", "RC03", "RC04", "RC07", "RI03", "RI06", "XR03", "FA09", "FA10", "FA11", "FH04", "FK03", "FK04"],
   build: ["RP04", "RH06", "RS01", "RL01", "RI04", "FA08", "FB07", "FB16", "FB26", "FH01"],
-  attack: ["RP06", "RA01", "RA02", "XP04", "XT02", "XT03", "XT04", "XT05", "XT06", "XT07", "XT08", "FA14", "FB12"],
+  attack: ["RA01", "RA02", "XP04", "XT02", "XT03", "XT04", "XT05", "XT06", "XT07", "XT08", "FA14", "FB12"],
   guard: ["RS05", "RG01", "RG03", "RG04", "RG05", "RR03", "RR06", "XP01", "XP02", "XP03", "XP05", "FB14", "FB23", "RI02"],
-  punish: ["RP08", "RR02", "RR04", "RA03", "XP06", "XP08", "FA17"],
+  punish: ["RP08", "RR01", "RR02", "RR04", "RR05", "RA03", "XP06", "XP07", "XP08", "FA17", "FB25"],
 };
 
 const OF = new Map<string, Direction>();

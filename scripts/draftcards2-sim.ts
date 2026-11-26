@@ -14,18 +14,17 @@
 import { CARDS } from "../src/games/draftcards2/cards";
 import {
   card,
-  effectiveCost,
   initMatch,
   legalMoves,
   type MatchAction,
   type MatchState,
   playRound,
-  ROUNDS,
   score,
   type Side,
   winner,
 } from "../src/games/draftcards2/match";
-import { type Card, type Op, RESOURCES } from "../src/games/draftcards2/model";
+import type { Card } from "../src/games/draftcards2/model";
+import { greedy, outcome, RATING, rollout } from "../src/games/draftcards2/practice";
 import { createRng, type Rng } from "../src/lib/rng";
 import { DIRECTION_LABEL, DIRECTIONS, type Direction, directionOf, GROUP_LABEL, GROUP_OF, GROUPS, leaning } from "./draftcards2-directions";
 
@@ -44,81 +43,7 @@ const rng = createRng(SEED);
 const other = (i: Side): Side => (i === 0 ? 1 : 0);
 const pick = <T>(xs: T[], r: Rng): T => xs[r.int(xs.length)]!;
 
-// ---- 軽い見積もり（ロールアウトと、相手のモデルの greedy） ----
-
-/** 効果の、自分のリソースへのおおよその増減（相手への効果は割り引いて自分の得に数える）。 */
-function roughGain(s: MatchState, i: Side, ops: Op[], out: { A: number; B: number; C: number; extra: number }) {
-  for (const o of ops) {
-    switch (o.op) {
-      case "get": {
-        const n = typeof o.n === "number" ? o.n : (o.n.plus ?? 0) + o.n.times * Math.min(o.n.max ?? 9, o.n.per === "yourFieldCards" ? s.p[i].field.length : 1);
-        if (o.who === "you") out[o.res] += n;
-        else out.extra -= n * 0.4;
-        break;
-      }
-      case "lose":
-        if (o.who === "you") out[o.res === "smaller" ? "A" : o.res] -= typeof o.n === "number" ? o.n : 1;
-        else out.extra += (typeof o.n === "number" ? o.n : 1) * (o.res === "C" ? 0.6 : 0.5);
-        break;
-      case "take":
-        out[o.res] += o.n * 0.6;
-        out.extra += o.n * 0.3;
-        break;
-      case "if": {
-        const a = { A: 0, B: 0, C: 0, extra: 0 };
-        const b = { A: 0, B: 0, C: 0, extra: 0 };
-        roughGain(s, i, o.then, a);
-        roughGain(s, i, o.else ?? [], b);
-        for (const k of ["A", "B", "C", "extra"] as const) out[k] += (a[k] + b[k]) / 2;
-        break;
-      }
-      case "later":
-        roughGain(s, i, o.ops, out);
-        break;
-      case "drainC":
-        out.A += Math.min(s.p[i].res.C, o.max) * o.perC + o.plus;
-        out.C -= s.p[i].res.C;
-        break;
-      case "scoreBonus":
-        out.extra += o.n;
-        break;
-      default:
-        out.extra += 0.6; // 守り・打ち消し・外す札などは、状況しだいなので一律の小さな値
-    }
-  }
-}
-
-/** 手の軽い値打ち。min(A, B) の増え方を主に、C は残りのラウンドが少ないほど安く見る。 */
-function quickValue(s: MatchState, i: Side, m: MatchAction): number {
-  const r = s.p[i].res;
-  const d = { A: 0, B: 0, C: 0, extra: 0 };
-  if (m.type === "pass") {
-    d.A += 1;
-    d.B += 1;
-  } else {
-    const c = card(m.card);
-    const cost = effectiveCost(s, i, c);
-    if (RESOURCES.some((k) => r[k] < cost[k])) return -2;
-    d.A -= cost.A;
-    d.B -= cost.B;
-    d.C -= cost.C;
-    roughGain(s, i, c.resolves, d);
-    if (c.kind === "rule") d.extra += c.bends === "score" || c.bends === "hand" ? 1.5 : 0.5 * (ROUNDS - s.round);
-  }
-  const cW = (0.8 * (ROUNDS - s.round)) / ROUNDS;
-  return Math.min(r.A + d.A, r.B + d.B) - Math.min(r.A, r.B) + 0.3 * (d.A + d.B) + cW * d.C + d.extra;
-}
-
-function greedy(s: MatchState, i: Side, r: Rng): MatchAction {
-  const moves = legalMoves(s, i);
-  let best = moves[0]!;
-  let bv = -Infinity;
-  for (const m of moves) {
-    const v = quickValue(s, i, m) + r.next() * 0.2;
-    if (v > bv) [best, bv] = [m, v];
-  }
-  return best;
-}
+// ---- 相手のモデルとロールアウト（軽い見積もりは src/games/draftcards2/practice.ts） ----
 
 function opponentGuess(s: MatchState, j: Side, r: Rng): MatchAction {
   const moves = legalMoves(s, j);
@@ -126,17 +51,6 @@ function opponentGuess(s: MatchState, j: Side, r: Rng): MatchAction {
   if (OPP === "passy" && r.next() < 0.5) return { type: "pass" };
   return pick(moves, r);
 }
-
-function rollout(s0: MatchState, r: Rng): MatchState {
-  let s = s0;
-  while (!s.over) s = playRound(s, [greedy(s, 0, r), greedy(s, 1, r)]);
-  return s;
-}
-
-const outcome = (s: MatchState, i: Side): number => {
-  const w = winner(s);
-  return (w === null ? 0.5 : w === i ? 1 : 0) + 0.02 * (score(s, i) - score(s, other(i)));
-};
 
 /** 相手の手の分布（smart）。相手の側から、こちらを軽い方針と見て各手を流し、見込みの softmax にする。 */
 type Dist = { moves: MatchAction[]; cum: number[] };
@@ -182,14 +96,6 @@ function decide(s: MatchState, i: Side, r: Rng, oppDist: Dist | null = null): Ma
 
 // ---- ドラフトとデッキ ----
 
-const BASE_STATE = initMatch([[], []]);
-/** 札の一律の値打ち（ドラフトとデッキ選び）。ラウンド 2 の何もない局面で出したときの軽い見積もり。 */
-const RATING = new Map<number, number>(
-  CARDS.map((c) => {
-    const s = { ...BASE_STATE, round: 2, p: [{ ...BASE_STATE.p[0], res: { A: 3, B: 3, C: 4 } }, BASE_STATE.p[1]] } as MatchState;
-    return [c.id, quickValue(s, 0, { type: "play", card: c.id })];
-  }),
-);
 const dirOf = (id: number): Direction | null => directionOf(card(id).code);
 
 function synergy(pool: number[], id: number): number {

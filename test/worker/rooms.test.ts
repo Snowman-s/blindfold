@@ -14,6 +14,7 @@ describe("REST: ルーム", () => {
       expect.objectContaining({ id: "frontier", minPlayers: 2, maxPlayers: 4, hasOptions: true, listsLegalActions: false }),
       expect.objectContaining({ id: "liarsdice", minPlayers: 2, maxPlayers: 6, hasOptions: true, listsLegalActions: false }),
       expect.objectContaining({ id: "draftcards", minPlayers: 2, maxPlayers: 4, hasOptions: false, listsLegalActions: true }),
+      expect.objectContaining({ id: "draftcards2", minPlayers: 2, maxPlayers: 4, hasOptions: false, listsLegalActions: false }),
     ]);
     for (const g of r.json) expect(g.summary.length).toBeGreaterThan(0);
   });

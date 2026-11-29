@@ -21,7 +21,7 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     version: "0.13.0",
-    date: "2026-11-26",
+    date: "2026-11-29",
     breaking: [
       "`draftcards` rules version 2 and view version 2: a new game under the same id. Draft 14 cards, then play a round-robin league of " +
         "one-on-one matches (2 players: best of 3); before each match choose 7 cards, and play them over 5 rounds. Card effects are " +

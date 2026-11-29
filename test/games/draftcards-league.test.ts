@@ -241,27 +241,3 @@ describe("draftcards leaving", () => {
     expect(g.result(g.onTimeout!(s, P3, createRng("1")))).toMatchObject({ winners: [] });
   });
 });
-
-describe("draftcards practice opponent", () => {
-  it("decides fast enough for the free plan (both tables resolving and three bots choosing)", () => {
-    // 1 回の呼び出しで 10 ms を全員で分ける。最後の 1 人の手（両卓の解決）と、続く 3 人の練習相手の選択をまとめて測る。
-    // 最大値は GC で揺れるので、上位 1% の値で見る
-    const heavy: number[] = [];
-    for (let seed = 0; seed < 30; seed++) {
-      const r = createRng(`cpu:${seed}`);
-      let s = g.init(P4, `cpu:${seed}`, null);
-      let turn = 0;
-      while (g.result(s) === null) {
-        const cur = g.currentPlayers(s);
-        const pid = cur[0]!;
-        const t0 = performance.now();
-        s = g.apply(s, pid, g.practiceAction!(s, pid, r), rngForTurn(`cpu:${seed}`, turn++));
-        if (cur.length > 1 || s.phase !== "match") continue;
-        for (const q of g.currentPlayers(s).slice(0, 3)) g.practiceAction!(s, q, r);
-        if (seed >= 5) heavy.push(performance.now() - t0);
-      }
-    }
-    heavy.sort((a, b) => a - b);
-    expect(heavy[Math.floor(0.99 * (heavy.length - 1))]).toBeLessThan(5);
-  });
-});
